@@ -4,7 +4,7 @@ Proiect Maven de testare **mobilă** (Appium + TestNG) pentru aplicația Android
 (`com.qualiadept.hapifyme`), folosit în **Curs 22 – Material auxiliar, Capitolul 4 (Bonus)**.
 Aplicația vorbește cu același API testat în `sl3-s22-practice`: `https://apps.qualiadept.eu/hapifyme/api/v1`.
 
-- Aplicația sub test (APK): [hapifyMe Android v1.0.0 (Build 2)](https://github.com/gdatcu/hapifyMe/releases/tag/mobile-v1.0.0)
+- Aplicația sub test (APK): [hapifyMe Android v1.0.1 (Build 3)](https://github.com/gdatcu/hapifyMe/releases/tag/mobile-v1.0.1)
 - Codul sursă al aplicației: [gdatcu/hapifyMe → `mobile/`](https://github.com/gdatcu/hapifyMe/tree/test-hapifyme/mobile)
 
 ## Structura proiectului
@@ -43,14 +43,14 @@ sl3-s22-mobile/
 2. **Device Manager** → emulator **Pixel 8, API 35, Google APIs, x86_64** (pe Apple Silicon: `arm64-v8a`).
 3. Variabila `ANDROID_HOME` (Windows: `C:\Users\<user>\AppData\Local\Android\Sdk`) și în `Path`:
    `%ANDROID_HOME%\platform-tools`, `%ANDROID_HOME%\emulator`. Verifică: `adb devices`.
-4. **Node.js 22** + Appium 3 și driverul Android:
+4. **Node.js 22** + Appium 3 și driverul Android (driverul 8.7.3 e ultimul compatibil cu Appium 3):
    ```bash
-   npm install -g appium
-   appium driver install uiautomator2
+   npm install -g appium@3
+   appium driver install uiautomator2@8.7.3
    appium driver doctor uiautomator2
    ```
 5. Descarcă APK-ul în `apps/`:
-   [`hapifyMe-v1.0.0-build2.apk`](https://github.com/gdatcu/hapifyMe/releases/download/mobile-v1.0.0/hapifyMe-v1.0.0-build2.apk)
+   [`hapifyMe-v1.0.1-build3.apk`](https://github.com/gdatcu/hapifyMe/releases/download/mobile-v1.0.1/hapifyMe-v1.0.1-build3.apk)
 
 ## Rulare locală
 
@@ -75,7 +75,7 @@ Parametri utili:
 | Parametru | Implicit | Exemplu |
 |-----------|----------|---------|
 | `-Dgroups` | toate testele | `smoke`, `regression` |
-| `-Dapp.path` | `apps/hapifyMe-v1.0.0-build2.apk` | `-Dapp.path=apps/hapifyMe-v1.0.1-build3.apk` (build nou) |
+| `-Dapp.path` | `apps/hapifyMe-v1.0.1-build3.apk` | `-Dapp.path=apps/hapifyMe-v1.0.2-build4.apk` (build nou) |
 | `-Dappium.url` | `http://127.0.0.1:4723` | un server Appium de pe altă mașină |
 
 La un test picat, captura de ecran ajunge în `target/screenshots/<numeTest>.png`.
@@ -89,17 +89,18 @@ La un test picat, captura de ecran ajunge în `target/screenshots/<numeTest>.png
 3. Workflow-ul pornește un emulator Android (API 34, Pixel 6) cu
    [`reactivecircus/android-emulator-runner`](https://github.com/ReactiveCircus/android-emulator-runner),
    instalează Appium + UiAutomator2 și descarcă APK-ul din Releases.
-4. La final, descarcă artefactul `mobile-test-results`: rapoartele surefire, capturile de ecran și `appium.log`.
+4. La final, descarcă artefactul `mobile-test-results`: rapoartele surefire, capturile de ecran, `appium.log`,
+   `logcat.txt` și `logcat-crash.txt` (crash-urile aplicației, dacă există).
 
 > Fără secrete, testele care fac login pică – singurul test care trece este cel cu câmpuri goale
 > (grupul `regression`).
 
 ## Note pentru tester 🕵️
 
-- **Locatori:** build-ul 1.0.0 nu are `testID` / `accessibilityLabel` pe elemente, așa că folosim
-  `UiSelector` pe clasă + index și pe textul vizibil. Verifică-i în **Appium Inspector** și cere
-  dezvoltatorilor identificatori stabili (ajută și accesibilitatea / TalkBack).
-- **Arhitectură APK:** build-ul conține doar biblioteci **ARM** (`arm64-v8a`, `armeabi-v7a`).
-  Pe emulatoare `x86_64` cu **API 30+** (Google APIs) rulează prin traducere, dar mai lent;
-  pe imagini mai vechi apare `INSTALL_FAILED_NO_MATCHING_ABIS`.
+- **Locatori:** din build-ul 1.0.1, elementele au `testID` (ex: `login-email`, `login-submit`,
+  `feed-composer-input`, `feed-post-submit`, `profile-logout`, `tab-feed`). Pe Android, `testID` devine
+  `resource-id`, deci îl găsești cu `new UiSelector().resourceId("login-email")` – vezi `LoginScreen.byTestId()`.
+  Lista completă e în [hapifyMe PR #43](https://github.com/gdatcu/hapifyMe/pull/43).
+- **Arhitectură APK:** build-ul 1.0.0 conținea doar biblioteci **ARM** și crăpa la pornire pe emulatoarele
+  `x86_64` (`couldn't find DSO to load: libreactnative.so` în logcat). Din 1.0.1, APK-ul include și `x86_64`.
 - **Fără `Thread.sleep`:** în CI emulatorul e mai lent – mărește timeout-ul din `WebDriverWait`.
