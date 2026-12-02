@@ -34,6 +34,7 @@ public abstract class BaseMobileTest {
                 .setDeviceName("Android Emulator")
                 .setApp(Path.of(APK_PATH).toAbsolutePath().toString())
                 .setAutoGrantPermissions(true)               // fără pop-up-uri de permisiuni
+                .setAppWaitDuration(Duration.ofSeconds(60))  // emulatorul din CI pornește aplicația mai greu
                 .setNewCommandTimeout(Duration.ofSeconds(120))
                 .setAdbExecTimeout(Duration.ofSeconds(60));
         // noReset = false (implicit): datele aplicației se șterg la fiecare sesiune,
