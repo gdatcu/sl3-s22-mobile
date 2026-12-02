@@ -37,7 +37,7 @@ jobs:
         run: |
           mkdir -p apps
           curl -fL -o apps/hapifyMe.apk \
-            https://github.com/gdatcu/hapifyMe/releases/download/mobile-v1.0.0/hapifyMe-v1.0.0-build2.apk
+            https://github.com/gdatcu/hapifyMe/releases/download/mobile-v1.0.1/hapifyMe-v1.0.1-build3.apk
 
       - name: Enable KVM (emulator accelerat)
         run: |
