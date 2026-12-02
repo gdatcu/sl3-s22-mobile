@@ -11,14 +11,11 @@ import java.time.Duration;
 
 public class LoginScreen {
 
-    // Build-ul 1.0.0 nu are testID-uri => UiSelector pe clasă + index / text (vezi 4.6)
-    private static final By EMAIL = AppiumBy.androidUIAutomator(
-            "new UiSelector().className(\"android.widget.EditText\").instance(0)");
-    private static final By PASSWORD = AppiumBy.androidUIAutomator(
-            "new UiSelector().className(\"android.widget.EditText\").instance(1)");
-    // "Sign In" apare de două ori: titlul cardului (instance 0) și butonul (instance 1)
-    private static final By SIGN_IN_BUTTON = AppiumBy.androidUIAutomator(
-            "new UiSelector().text(\"Sign In\").instance(1)");
+    // Din build-ul 1.0.1, fiecare element are un testID => pe Android devine "resource-id"
+    private static final By EMAIL = byTestId("login-email");
+    private static final By PASSWORD=[REDACTED_PASSWORD]("login-password");
+    private static final By SIGN_IN_BUTTON = byTestId("login-submit");
+    private static final By ERROR_MESSAGE = byTestId("login-error");
 
     private final AndroidDriver driver;
     private final WebDriverWait wait;
@@ -27,6 +24,11 @@ public class LoginScreen {
         this.driver = driver;
         this.wait = new WebDriverWait(driver, Duration.ofSeconds(20));
         wait.until(ExpectedConditions.visibilityOfElementLocated(EMAIL)); // ecranul s-a încărcat
+    }
+
+    // testID "x" din React Native = resource-id "x" pe Android (fără prefixul pachetului)
+    static By byTestId(String testId) {
+        return AppiumBy.androidUIAutomator("new UiSelector().resourceId(\"" + testId + "\")");
     }
 
     public LoginScreen typeCredentials(String user, String pass) {
@@ -48,10 +50,9 @@ public class LoginScreen {
     }
 
     public boolean isMessageDisplayed(String text) {
-        By message = AppiumBy.androidUIAutomator("new UiSelector().text(\"" + text + "\")");
         try {
-            wait.until(ExpectedConditions.visibilityOfElementLocated(message));
-            return true;
+            return wait.until(ExpectedConditions.visibilityOfElementLocated(ERROR_MESSAGE))
+                    .getText().contains(text);
         } catch (TimeoutException e) {
             return false;
         }
