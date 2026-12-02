@@ -20,7 +20,7 @@ public abstract class BaseMobileTest {
     private static final String APPIUM_URL =
             System.getProperty("appium.url", "http://127.0.0.1:4723");
     private static final String APK_PATH =
-            System.getProperty("app.path", "apps/hapifyMe-v1.0.0-build2.apk");
+            System.getProperty("app.path", "apps/hapifyMe-v1.0.1-build3.apk");
 
     // Aceleași credențiale ca la testele API (variabile de mediu, niciodată în cod!)
     protected static final String USER = System.getenv("HAPIFY_USER");
