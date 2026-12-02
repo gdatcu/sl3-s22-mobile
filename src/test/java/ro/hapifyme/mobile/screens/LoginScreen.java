@@ -13,7 +13,7 @@ public class LoginScreen {
 
     // Din build-ul 1.0.1, fiecare element are un testID => pe Android devine "resource-id"
     private static final By EMAIL = byTestId("login-email");
-    private static final By PASSWORD=[REDACTED_PASSWORD]("login-password");
+    private static final By PASSWORD = byTestId("login-password");
     private static final By SIGN_IN_BUTTON = byTestId("login-submit");
     private static final By ERROR_MESSAGE = byTestId("login-error");
 
