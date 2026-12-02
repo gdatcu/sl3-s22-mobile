@@ -28,10 +28,10 @@ jobs:
         with:
           node-version: '22'
 
-      - name: Install Appium + UiAutomator2
+      - name: Install Appium 3 + UiAutomator2
         run: |
-          npm install -g appium
-          appium driver install uiautomator2
+          npm install -g appium@3                 # Appium 3 (aceeași versiune ca în curs)
+          appium driver install uiautomator2@8.7.3  # ultima versiune de driver compatibilă cu Appium 3
 
       - name: Download hapifyMe APK
         run: |
@@ -61,7 +61,14 @@ jobs:
           arch: x86_64
           profile: pixel_6
           disable-animations: true
-          script: mvn -B clean test -Dgroups=${{ github.event_name == 'push' && 'smoke' || 'regression' }} -Dapp.path=apps/hapifyMe.apk
+          # Un singur rând de shell (>-): rulăm testele, apoi salvăm logcat-ul ORICUM, și păstrăm codul de ieșire al lui mvn
+          script: >-
+            adb logcat -c;
+            mvn -B clean test -Dgroups=${{ github.event_name == 'push' && 'smoke' || 'regression' }} -Dapp.path=apps/hapifyMe.apk;
+            rc=$?;
+            adb logcat -d -v time > logcat.txt;
+            adb logcat -d -b crash > logcat-crash.txt;
+            exit $rc
 
       - name: Upload Test Results
         if: always()
@@ -72,3 +79,5 @@ jobs:
             target/surefire-reports/
             target/screenshots/
             appium.log
+            logcat.txt
+            logcat-crash.txt
