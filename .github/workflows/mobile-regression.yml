@@ -1,0 +1,74 @@
+name: hapifyMe Mobile Regression
+
+on:
+  push:
+    branches: [ "main" ]          # smoke la fiecare push
+  schedule:
+    - cron: '0 3 * * *'           # regresie completă noaptea (03:00 UTC)
+  workflow_dispatch:              # buton „Run workflow”
+
+jobs:
+  android-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v7
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v6
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+          cache: 'maven'
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+
+      - name: Install Appium + UiAutomator2
+        run: |
+          npm install -g appium
+          appium driver install uiautomator2
+
+      - name: Download hapifyMe APK
+        run: |
+          mkdir -p apps
+          curl -fL -o apps/hapifyMe.apk \
+            https://github.com/gdatcu/hapifyMe/releases/download/mobile-v1.0.0/hapifyMe-v1.0.0-build2.apk
+
+      - name: Enable KVM (emulator accelerat)
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Start Appium server
+        run: |
+          nohup appium --log appium.log > /dev/null 2>&1 &
+          for i in $(seq 1 30); do curl -s http://127.0.0.1:4723/status && break; sleep 2; done
+
+      - name: Run tests on Android Emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        env:
+          HAPIFY_USER: ${{ secrets.HAPIFY_USER }}
+          HAPIFY_PASS: ${{ secrets.HAPIFY_PASS }}
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          script: mvn -B clean test -Dgroups=${{ github.event_name == 'push' && 'smoke' || 'regression' }} -Dapp.path=apps/hapifyMe.apk
+
+      - name: Upload Test Results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: mobile-test-results
+          path: |
+            target/surefire-reports/
+            target/screenshots/
+            appium.log
