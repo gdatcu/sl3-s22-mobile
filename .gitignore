@@ -1,0 +1,4 @@
+target/
+apps/*.apk
+.idea/
+*.iml
