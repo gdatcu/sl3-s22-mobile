@@ -9,14 +9,13 @@ import org.openqa.selenium.support.ui.WebDriverWait;
 
 import java.time.Duration;
 
+import static ro.hapifyme.mobile.screens.LoginScreen.byTestId;
+
 public class FeedScreen {
 
-    private static final By FEED_TAB = AppiumBy.androidUIAutomator(
-            "new UiSelector().text(\"Feed\")");
-    private static final By COMPOSER = AppiumBy.androidUIAutomator(
-            "new UiSelector().className(\"android.widget.EditText\").instance(0)");
-    private static final By POST_BUTTON = AppiumBy.androidUIAutomator(
-            "new UiSelector().text(\"Post\")");
+    private static final By FEED_TAB = byTestId("tab-feed");
+    private static final By COMPOSER = byTestId("feed-composer-input");
+    private static final By POST_BUTTON = byTestId("feed-post-submit");
     // Alert.alert() din React Native = dialog nativ Android
     private static final By ALERT_MESSAGE = AppiumBy.id("android:id/message");
     private static final By ALERT_OK = AppiumBy.id("android:id/button1");
